@@ -66,7 +66,12 @@ void print_escaped(FILE* f, const utf8proc_uint8_t *utf8) {
      fprintf(f, "\"");
      while (*utf8) {
           utf8proc_int32_t codepoint;
-          utf8 += utf8proc_iterate(utf8, -1, &codepoint);
+          utf8proc_ssize_t n = utf8proc_iterate(utf8, -1, &codepoint);
+          if (n < 0) { /* invalid UTF-8, e.g. a UTF8PROC_CHARBOUND 0xff sentinel */
+               fprintf(f, "\\x%02x", (unsigned) *utf8++);
+               continue;
+          }
+          utf8 += n;
           if (codepoint < 0x10000)
                fprintf(f, "\\u%04x", codepoint);
           else
